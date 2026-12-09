@@ -4,12 +4,13 @@ Video promosi untuk AM Preset Finder (amfinder.web.id). Dibuat dengan Remotion, 
 
 ## Render lewat GitHub Actions
 
-1. Buka tab Actions, pilih Render promo video, lalu Run workflow.
-2. Pilih suara (`id-ID-ArdiNeural` cowok, `id-ID-GadisNeural` cewek) dan kecepatan bicara.
-3. Centang release kalau MP4 mau diterbitkan permanen di GitHub Releases.
-4. Setelah selesai, unduh `am-finder-promo` dari bagian Artifacts. Isinya `promo.mp4` dan `contact-sheet.png`.
+Sekali saja: buka Settings > Secrets and variables > Actions, tambahkan secret `ELEVENLABS_API_KEY` (API key dari elevenlabs.io).
 
-Narasi dibuat otomatis oleh `scripts/tts.py` (edge-tts), durasi tiap klip dibaca lalu timeline video menyesuaikan sendiri.
+Setelah itu tinggal buka tab Actions, pilih Render promo video, lalu Run workflow. Tidak ada pilihan yang perlu diisi.
+
+Hasilnya ada di dua tempat: bagian Artifacts (`am-finder-promo`, isinya `promo.mp4` dan `contact-sheet.png`) dan GitHub Releases (`promo-<nomor run>`).
+
+Narasi dibuat otomatis oleh `scripts/eleven.py` memakai suara Reza (ElevenLabs, model `eleven_multilingual_v2`) dari teks `say` di `src/script.json`. Durasi tiap klip dibaca lalu timeline video menyesuaikan sendiri.
 
 ## Ubah isi
 
