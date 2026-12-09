@@ -1,0 +1,26 @@
+{
+  "name": "fyre-festival-studio",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts Fyre out/fyre-video.mp4 --codec=h264 --crf=18 --muted --gl=swangle"
+  },
+  "dependencies": {
+    "@react-three/fiber": "9.1.2",
+    "@remotion/cli": "4.0.549",
+    "@remotion/three": "4.0.549",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "remotion": "4.0.549",
+    "three": "0.187.0",
+    "three-mesh-bvh": "0.9.1"
+  },
+  "devDependencies": {
+    "@fontsource-variable/baloo-2": "^5.3.1",
+    "@fontsource/manrope": "5.2.5",
+    "@types/react": "^19.1.0",
+    "@types/three": "0.187.0",
+    "typescript": "^5.8.0"
+  }
+}

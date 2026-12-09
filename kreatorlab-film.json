@@ -1,0 +1,13 @@
+{
+ "format": 1,
+ "alat": "studio.mjs",
+ "gaya": "lidi",
+ "film": "src/kits/lidi/fyre/Fyre.tsx",
+ "komponen": "Fyre",
+ "detik": "FYRE_SECONDS",
+ "rasio": "9:16",
+ "judul": "Fyre Festival",
+ "suara": "suara.m4a",
+ "ketSuara": "VO + bed",
+ "dibuat": "2026-12-08T22:54:47.313Z"
+}
