@@ -1,0 +1,81 @@
+name: Render Fyre (sementara)
+
+# Workflow sementara untuk mencoba render film teman. Kodenya ada di branch fyre-festival-studio,
+# bukan di main. Hapus workflow ini dan branch-nya kalau sudah tidak dipakai.
+
+on:
+  workflow_dispatch:
+    inputs:
+      quality:
+        description: Kualitas render (hemat lebih cepat, maks paling bagus)
+        type: choice
+        options:
+          - standar
+          - hemat
+          - maks
+        default: standar
+      frames:
+        description: "Rentang frame untuk tes cepat, contoh 0-59. Kosongkan untuk render penuh"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    name: Render video
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+
+    steps:
+      - name: Checkout branch fyre-festival-studio
+        uses: actions/checkout@v4
+        with:
+          ref: fyre-festival-studio
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libnss3 libdbus-1-3 libatk1.0-0 libatk-bridge2.0-0 libgbm-dev libasound2t64 libxrandr2 libxkbcommon-dev libxfixes3 libxcomposite1 libxdamage1 libcups2 libpango-1.0-0 libcairo2
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Siapkan font
+        run: |
+          mkdir -p public/fonts
+          cp node_modules/@fontsource/manrope/files/manrope-latin-{200,300,400,500,600}-normal.woff2 public/fonts/
+          cp node_modules/@fontsource-variable/baloo-2/files/baloo-2-latin-wght-normal.woff2 public/fonts/Baloo2-Var.woff2
+          ls -la public/fonts
+
+      - name: Render gambar
+        env:
+          REMOTION_KREATORLAB_QUALITY: ${{ inputs.quality }}
+          FRAMES_INPUT: ${{ inputs.frames }}
+        run: |
+          FRAMES_ARG=""
+          if [[ "$FRAMES_INPUT" =~ ^[0-9]+-[0-9]+$ ]]; then FRAMES_ARG="--frames=$FRAMES_INPUT"; fi
+          echo "Kualitas: $REMOTION_KREATORLAB_QUALITY | frames: '$FRAMES_INPUT'"
+          npx remotion render src/index.ts Fyre out/fyre-video.mp4 --codec=h264 --crf=18 --muted --gl=swangle --concurrency=3 $FRAMES_ARG
+
+      - name: Gabung suara
+        run: |
+          ffmpeg -y -v error -i out/fyre-video.mp4 -i suara.m4a -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -af apad -shortest out/fyre-festival.mp4
+          ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,duration -of default=noprint_wrappers=1 out/fyre-festival.mp4
+          ffmpeg -y -v error -i out/fyre-festival.mp4 -vf "fps=1/6,scale=270:-1,tile=6x3" -frames:v 1 out/contact-sheet.png
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: fyre-festival-video
+          path: |
+            out/fyre-festival.mp4
+            out/contact-sheet.png
+          retention-days: 3
