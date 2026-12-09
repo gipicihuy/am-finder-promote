@@ -3,22 +3,22 @@
   "voice": "elevenlabs-reza",
   "lines": {
     "hook": {
-      "duration": 3.344
+      "duration": 4.32
     },
     "problem": {
-      "duration": 3.019
+      "duration": 3.84
     },
     "solution": {
-      "duration": 3.019
+      "duration": 3.84
     },
     "scan": {
-      "duration": 3.344
+      "duration": 4.4
     },
     "result": {
-      "duration": 2.415
+      "duration": 2.88
     },
     "cta": {
-      "duration": 2.136
+      "duration": 3.68
     }
   }
 }
