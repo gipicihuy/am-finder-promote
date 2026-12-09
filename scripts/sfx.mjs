@@ -29,10 +29,20 @@ const sounds = {
       "-af", "highpass=f=300,lowpass=f=5200,afade=t=in:st=0:d=0.35,afade=t=out:st=0.35:d=0.45,volume=2.6",
     ],
   },
-  ding: {
+  // Dua nada lembut naik (G4 lalu C5), serangan halus, tanpa harmonik tinggi. Pengganti "ting" bel lama.
+  success: {
     args: [
       "-f", "lavfi", "-i",
-      "aevalsrc='0.5*sin(2*PI*1568*t)*exp(-5*t)+0.32*sin(2*PI*2093*t)*exp(-7*t)':d=1.0:s=44100",
+      "aevalsrc='(1-exp(-420*t))*exp(-9*t)*(0.55*sin(2*PI*392*t)+0.12*sin(2*PI*784*t))+gte(t,0.11)*(1-exp(-420*(t-0.11)))*exp(-7*(t-0.11))*(0.6*sin(2*PI*523.25*(t-0.11))+0.12*sin(2*PI*1046.5*(t-0.11)))':d=0.8:s=44100",
+      "-af", "lowpass=f=2400,volume=0.9",
+    ],
+  },
+  // Akor C mayor hangat dengan serangan pelan, buat penutup. Tidak ada nada tunggal yang tajam.
+  finish: {
+    args: [
+      "-f", "lavfi", "-i",
+      "aevalsrc='(1-exp(-60*t))*exp(-2.6*t)*(0.32*sin(2*PI*261.63*t)+0.26*sin(2*PI*329.63*t)+0.22*sin(2*PI*392*t)+0.12*sin(2*PI*523.25*t))':d=1.6:s=44100",
+      "-af", "lowpass=f=1800,afade=t=out:st=1.1:d=0.5,volume=1.1",
     ],
   },
 };

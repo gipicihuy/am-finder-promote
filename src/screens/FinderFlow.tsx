@@ -49,7 +49,7 @@ export const FinderFlow: React.FC<Props> = ({ paste, scan, result }) => {
       {t >= pressAt && t < resultAt ? <FinderScan sources={SOURCES} doneAt={doneAt} startAt={pressAt + 4} endAt={resultAt} /> : null}
       {t >= resultAt ? <FinderResults at={resultAt} copyAt={copyAt} /> : null}
       <Tap x={135} y={534} at={clipTapAt} />
-      <Tap x={272} y={255} at={pressAt} />
+      <Tap x={305} y={305} at={pressAt} />
     </>
   );
 };

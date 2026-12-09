@@ -2,7 +2,7 @@ import React from "react";
 import { Audio } from "@remotion/media";
 import { staticFile } from "remotion";
 
-export type SfxName = "pop" | "click" | "tick" | "whoosh" | "ding";
+export type SfxName = "pop" | "click" | "tick" | "whoosh" | "success" | "finish";
 
 type Props = {
   name: SfxName;

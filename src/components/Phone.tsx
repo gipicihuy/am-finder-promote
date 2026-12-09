@@ -1,5 +1,5 @@
 import React from "react";
-import { COLORS, FONT, TONE_GLOW, WIDTH, type Tone } from "../theme";
+import { COLORS, FONT, WIDTH } from "../theme";
 
 export const SCREEN_W = 360;
 export const SCREEN_H = 780;
@@ -64,7 +64,7 @@ type Props = {
   children: React.ReactNode;
 };
 
-export const Phone: React.FC<Props> = ({ mix, time = "21.07", children }) => (
+export const Phone: React.FC<Props> = ({ mix, time = "11.25", children }) => (
   <div
     style={{
       position: "absolute",
@@ -76,7 +76,7 @@ export const Phone: React.FC<Props> = ({ mix, time = "21.07", children }) => (
       padding: BEZEL,
       borderRadius: 64,
       background: "#050506",
-      boxShadow: `inset 0 0 0 2px ${COLORS.border}, 0 0 140px rgba(255, 93, 108, ${0.22 * (1 - mix)}), 0 0 140px rgba(5, 250, 168, ${0.2 * mix})`,
+      boxShadow: `inset 0 0 0 2px ${COLORS.border}, 0 40px 90px rgba(29, 27, 20, 0.3), 0 0 110px rgba(179, 38, 30, ${0.16 * (1 - mix)}), 0 0 110px rgba(0, 105, 74, ${0.18 * mix})`,
     }}
   >
     <div

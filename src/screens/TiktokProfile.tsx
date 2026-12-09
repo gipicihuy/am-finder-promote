@@ -1,7 +1,7 @@
 import React from "react";
 import { interpolate, useCurrentFrame } from "remotion";
 import { Sfx } from "../components/Sfx";
-import { CLAMP, COLORS, FONT } from "../theme";
+import { CLAMP, COLORS, SYS_FONT } from "../theme";
 
 const STATS = [
   { value: "128", label: "Mengikuti" },
@@ -22,7 +22,7 @@ export const TiktokProfile: React.FC = () => {
         inset: 0,
         background: "#000000",
         color: "#ffffff",
-        fontFamily: FONT,
+        fontFamily: SYS_FONT,
         zIndex: 35,
       }}
     >

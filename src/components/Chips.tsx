@@ -1,6 +1,6 @@
 import React from "react";
-import { spring, useCurrentFrame, useVideoConfig } from "remotion";
-import { COLORS, FONT, POP } from "../theme";
+import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { CLAMP, EASE_IO, FONT, POP, STAGE } from "../theme";
 import { Sfx } from "./Sfx";
 import { CheckIcon, CrossIcon } from "./Ui";
 
@@ -10,9 +10,10 @@ export type ChipSpec = {
   kind?: "ok" | "bad";
 };
 
-export const Chips: React.FC<{ chips: ChipSpec[] }> = ({ chips }) => {
+export const Chips: React.FC<{ chips: ChipSpec[]; len: number }> = ({ chips, len }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  const exit = EASE_IO(interpolate(frame, [len - 10, len], [1, 0], CLAMP));
   return (
     <div
       style={{
@@ -25,11 +26,13 @@ export const Chips: React.FC<{ chips: ChipSpec[] }> = ({ chips }) => {
         justifyContent: "center",
         gap: 14,
         fontFamily: FONT,
+        opacity: exit,
+        transform: `translateY(${(1 - exit) * 14}px)`,
       }}
     >
       {chips.map((chip) => {
         const bad = chip.kind === "bad";
-        const color = bad ? COLORS.danger : COLORS.accent;
+        const color = bad ? STAGE.danger : STAGE.accent;
         const p = Math.max(0, spring({ frame: frame - chip.at, fps, config: POP }));
         return (
           <div
@@ -42,9 +45,10 @@ export const Chips: React.FC<{ chips: ChipSpec[] }> = ({ chips }) => {
               display: "flex",
               alignItems: "center",
               gap: 14,
-              background: COLORS.surface,
+              background: STAGE.surface,
               border: `2px solid ${color}`,
-              color: COLORS.ink,
+              color: STAGE.ink,
+              boxShadow: "0 6px 18px rgba(29, 27, 20, 0.08)",
               fontSize: 33,
               fontWeight: 600,
               opacity: Math.min(1, p * 1.6),
@@ -64,9 +68,9 @@ export const Chips: React.FC<{ chips: ChipSpec[] }> = ({ chips }) => {
               }}
             >
               {bad ? (
-                <CrossIcon size={22} color={COLORS.dangerInk} />
+                <CrossIcon size={22} color={STAGE.dangerInk} />
               ) : (
-                <CheckIcon size={22} color={COLORS.accentInk} />
+                <CheckIcon size={22} color={STAGE.accentInk} />
               )}
             </span>
             {chip.label}

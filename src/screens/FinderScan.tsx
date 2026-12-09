@@ -30,7 +30,7 @@ export const FinderScan: React.FC<Props> = ({ sources, doneAt, startAt, endAt })
         position: "absolute",
         left: 16,
         right: 16,
-        top: 352,
+        top: 392,
         fontFamily: FONT,
         color: COLORS.ink,
         opacity,
@@ -42,13 +42,13 @@ export const FinderScan: React.FC<Props> = ({ sources, doneAt, startAt, endAt })
             width: 40,
             height: 54,
             borderRadius: 8,
-            background: "linear-gradient(160deg, #6d4aff, #ff5d8f)",
+            background: "linear-gradient(160deg, #6a6a6d, #d9b98d)",
             flexShrink: 0,
           }}
         />
         <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
-          <span style={{ fontSize: 14, fontWeight: 600 }}>@akun</span>
-          <span style={{ fontSize: 12, color: COLORS.muted }}>preset smooth, cek komentar</span>
+          <span style={{ fontSize: 14, fontWeight: 600 }}>@akun.edit</span>
+          <span style={{ fontSize: 12, color: COLORS.muted }}>edit gini bisa dari hp doang??</span>
         </div>
       </div>
       {sources.map((source, i) => {

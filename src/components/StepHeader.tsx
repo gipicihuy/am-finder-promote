@@ -1,20 +1,28 @@
 import React from "react";
-import { Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
-import { CLAMP, COLORS, FONT, POP, TONE, TONE_INK } from "../theme";
+import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { CLAMP, EASE_IO, EASE_OUT, FONT, POP, STAGE, TONE, TONE_INK } from "../theme";
 import type { Step } from "../steps";
 
 const NUMBER: Record<string, number> = { paste: 1, scan: 2, copy: 3 };
 
-export const StepHeader: React.FC<{ step: Step }> = ({ step }) => {
+// Header tiap tahap tampil sedikit lebih awal dan hilang sedikit lebih lambat dari tahapnya,
+// jadi header lama dan baru saling crossfade (tidak ada jeda atau potong keras).
+export const HEADER_LEAD = 8;
+export const HEADER_TAIL = 8;
+const FADE = 14;
+
+export const StepHeader: React.FC<{ step: Step; lead: number; tail: number }> = ({ step, lead, tail }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const len = step.end - step.start;
+  const total = step.end - step.start + lead + tail;
   const first = step.start === 0;
   const s = first ? 1 : spring({ frame, fps, config: POP });
-  const badge = first ? 1 : spring({ frame: frame - 4, fps, config: POP });
-  const outP = interpolate(frame, [len - 8, len], [1, 0], { ...CLAMP, easing: Easing.in(Easing.quad) });
-  // title lands in ghost grey, then firms up to full ink
-  const ink = first ? 1 : interpolate(frame, [2, 9], [0, 1], CLAMP);
+  const badge = first ? 1 : spring({ frame: frame - 5, fps, config: POP });
+  const inP = first ? 1 : EASE_OUT(interpolate(frame, [0, FADE], [0, 1], CLAMP));
+  const outP = EASE_IO(interpolate(frame, [total - FADE, total], [1, 0], CLAMP));
+  const opacity = Math.min(inP, outP);
+  // judul masuk abu-abu lalu mengeras ke warna penuh
+  const ink = first ? 1 : interpolate(frame, [3, 12], [0, 1], CLAMP);
   const num = NUMBER[step.id];
   return (
     <div
@@ -28,7 +36,8 @@ export const StepHeader: React.FC<{ step: Step }> = ({ step }) => {
         alignItems: "center",
         gap: 22,
         fontFamily: FONT,
-        opacity: first ? outP : Math.min(outP, interpolate(frame, [0, 4], [0, 1], CLAMP)),
+        opacity,
+        transform: `translateY(${(1 - outP) * -16}px)`,
       }}
     >
       <div
@@ -39,7 +48,7 @@ export const StepHeader: React.FC<{ step: Step }> = ({ step }) => {
           color: TONE_INK[step.tone],
           fontSize: 32,
           fontWeight: 700,
-          transform: `scale(${0.85 + 0.15 * s})`,
+          transform: `scale(${0.88 + 0.12 * s})`,
         }}
       >
         {step.pill}
@@ -51,9 +60,9 @@ export const StepHeader: React.FC<{ step: Step }> = ({ step }) => {
               fontSize: 80,
               fontWeight: 700,
               lineHeight: 1.05,
-              color: COLORS.ink,
+              color: STAGE.ink,
               opacity: 0.35 + 0.65 * ink,
-              transform: `translateY(${(1 - s) * 26}px) scale(${0.92 + 0.08 * s})`,
+              transform: `translateY(${(1 - s) * 26}px) scale(${0.94 + 0.06 * s})`,
             }}
           >
             {step.title}
@@ -64,8 +73,8 @@ export const StepHeader: React.FC<{ step: Step }> = ({ step }) => {
                 width: 64,
                 height: 64,
                 borderRadius: 16,
-                background: COLORS.accent,
-                color: COLORS.accentInk,
+                background: STAGE.accent,
+                color: STAGE.accentInk,
                 fontSize: 40,
                 fontWeight: 800,
                 display: "flex",

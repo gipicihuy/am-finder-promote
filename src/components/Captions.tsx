@@ -1,6 +1,6 @@
 import React from "react";
 import { useCurrentFrame } from "remotion";
-import { COLORS, FONT } from "../theme";
+import { EASE_OUT, FONT, STAGE } from "../theme";
 import type { LineTiming } from "../timeline";
 
 type Props = {
@@ -12,8 +12,8 @@ export const Captions: React.FC<Props> = ({ line, color }) => {
   const frame = useCurrentFrame();
   const chunk = line.chunks.find((c) => frame >= c.start && frame < c.end);
   if (!chunk) return null;
-  const k = Math.min(1, (frame - chunk.start + 1) / 5, (chunk.end - frame) / 5);
-  const chunkOpacity = Math.max(0, Math.min(1, k));
+  const k = Math.min(1, (frame - chunk.start + 1) / 7, (chunk.end - frame) / 7);
+  const chunkOpacity = EASE_OUT(Math.max(0, Math.min(1, k)));
 
   return (
     <div
@@ -44,16 +44,16 @@ export const Captions: React.FC<Props> = ({ line, color }) => {
           lineHeight: 1.2,
           textAlign: "center",
           opacity: chunkOpacity,
-          transform: `translateY(${(1 - chunkOpacity) * 10}px)`,
+          transform: `translateY(${(1 - chunkOpacity) * 14}px)`,
         }}
       >
         {chunk.words.map((word, i) => (
           <span
             key={`${chunk.start}-${i}`}
             style={{
-              opacity: 0.3 + 0.7 * Math.max(0, Math.min(1, (frame - word.start + 1) / 4)),
-              transform: `translateY(${(1 - Math.max(0, Math.min(1, (frame - word.start + 1) / 4))) * 8}px)`,
-              color: word.hl ? color : COLORS.ink,
+              opacity: 0.3 + 0.7 * Math.max(0, Math.min(1, (frame - word.start + 1) / 6)),
+              transform: `translateY(${(1 - Math.max(0, Math.min(1, (frame - word.start + 1) / 6))) * 10}px)`,
+              color: word.hl ? color : STAGE.ink,
             }}
           >
             {word.text}

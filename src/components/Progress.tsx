@@ -1,6 +1,6 @@
 import React from "react";
 import { interpolate, useCurrentFrame } from "remotion";
-import { CLAMP, COLORS, TONE } from "../theme";
+import { CLAMP, STAGE, TONE } from "../theme";
 import { STEPS } from "../steps";
 
 export const Progress: React.FC = () => {
@@ -12,7 +12,7 @@ export const Progress: React.FC = () => {
         return (
           <div
             key={step.id}
-            style={{ flex: 1, height: 8, borderRadius: 4, background: COLORS.border, overflow: "hidden" }}
+            style={{ flex: 1, height: 8, borderRadius: 4, background: STAGE.border, overflow: "hidden" }}
           >
             <div style={{ width: `${fill * 100}%`, height: "100%", background: TONE[step.tone] }} />
           </div>
