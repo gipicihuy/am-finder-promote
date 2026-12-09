@@ -1,11 +1,15 @@
 import React from "react";
-import { interpolate, useCurrentFrame } from "remotion";
+import { Easing, interpolate, useCurrentFrame } from "remotion";
 import { CLAMP, COLORS, FONT, TONE, TONE_INK } from "../theme";
 import type { Step } from "../steps";
 
 export const StepHeader: React.FC<{ step: Step }> = ({ step }) => {
   const frame = useCurrentFrame();
-  const opacity = step.start === 0 ? 1 : interpolate(frame, [0, 6], [0, 1], CLAMP);
+  const len = step.end - step.start;
+  const inP = step.start === 0 ? 1 : interpolate(frame, [0, 12], [0, 1], { ...CLAMP, easing: Easing.out(Easing.cubic) });
+  const outP = interpolate(frame, [len - 8, len], [1, 0], { ...CLAMP, easing: Easing.in(Easing.quad) });
+  const opacity = Math.min(inP, outP);
+  const rise = (1 - inP) * 18;
   return (
     <div
       style={{
@@ -19,6 +23,7 @@ export const StepHeader: React.FC<{ step: Step }> = ({ step }) => {
         gap: 22,
         fontFamily: FONT,
         opacity,
+        transform: `translateY(${rise}px)`,
       }}
     >
       <div

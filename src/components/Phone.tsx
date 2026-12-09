@@ -59,12 +59,12 @@ const StatusBar: React.FC<{ time: string }> = ({ time }) => (
 );
 
 type Props = {
-  tone: Tone;
+  mix: number;
   time?: string;
   children: React.ReactNode;
 };
 
-export const Phone: React.FC<Props> = ({ tone, time = "21.07", children }) => (
+export const Phone: React.FC<Props> = ({ mix, time = "21.07", children }) => (
   <div
     style={{
       position: "absolute",
@@ -76,7 +76,7 @@ export const Phone: React.FC<Props> = ({ tone, time = "21.07", children }) => (
       padding: BEZEL,
       borderRadius: 64,
       background: "#050506",
-      boxShadow: `inset 0 0 0 2px ${COLORS.border}, 0 0 140px ${TONE_GLOW[tone]}`,
+      boxShadow: `inset 0 0 0 2px ${COLORS.border}, 0 0 140px rgba(255, 93, 108, ${0.22 * (1 - mix)}), 0 0 140px rgba(5, 250, 168, ${0.2 * mix})`,
     }}
   >
     <div

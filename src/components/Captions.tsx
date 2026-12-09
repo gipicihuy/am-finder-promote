@@ -12,6 +12,8 @@ export const Captions: React.FC<Props> = ({ line, color }) => {
   const frame = useCurrentFrame();
   const chunk = line.chunks.find((c) => frame >= c.start && frame < c.end);
   if (!chunk) return null;
+  const k = Math.min(1, (frame - chunk.start + 1) / 5, (chunk.end - frame) / 5);
+  const chunkOpacity = Math.max(0, Math.min(1, k));
 
   return (
     <div
@@ -42,13 +44,16 @@ export const Captions: React.FC<Props> = ({ line, color }) => {
           fontWeight: 700,
           lineHeight: 1.2,
           textAlign: "center",
+          opacity: chunkOpacity,
+          transform: `translateY(${(1 - chunkOpacity) * 10}px)`,
         }}
       >
         {chunk.words.map((word, i) => (
           <span
             key={`${chunk.start}-${i}`}
             style={{
-              opacity: frame >= word.start ? 1 : 0,
+              opacity: Math.max(0, Math.min(1, (frame - word.start + 1) / 4)),
+              transform: `translateY(${(1 - Math.max(0, Math.min(1, (frame - word.start + 1) / 4))) * 8}px)`,
               color: word.hl ? color : COLORS.ink,
             }}
           >

@@ -32,6 +32,8 @@ export const FinderFlow: React.FC<Props> = ({ paste, scan, result }) => {
 
   const typed = t >= clipTapAt + 3;
   const keyboard = t < pressAt;
+  const kbSlide = Math.min(1, Math.max(0, t / 10), 1 - Math.max(0, Math.min(1, (t - pressAt) / 8)));
+  const kbEase = 1 - Math.pow(1 - kbSlide, 3);
   const busy = t >= pressAt + 3 && t < resultAt;
 
   return (
@@ -39,8 +41,12 @@ export const FinderFlow: React.FC<Props> = ({ paste, scan, result }) => {
       <Sfx name="click" at={clipTapAt} volume={0.6} />
       <Sfx name="click" at={pressAt} volume={0.7} />
       <FinderPage typed={typed} focused={keyboard} busy={busy} pressed={t >= pressAt && t < pressAt + 3} />
-      {keyboard ? <Keyboard clip={typed ? undefined : LINK} /> : null}
-      {t >= pressAt && t < resultAt ? <FinderScan sources={SOURCES} doneAt={doneAt} startAt={pressAt + 4} /> : null}
+      {t < pressAt + 8 ? (
+        <div style={{ position: "absolute", inset: 0, transform: `translateY(${(1 - kbEase) * 120}px)`, opacity: kbEase }}>
+          <Keyboard clip={typed ? undefined : LINK} />
+        </div>
+      ) : null}
+      {t >= pressAt && t < resultAt ? <FinderScan sources={SOURCES} doneAt={doneAt} startAt={pressAt + 4} endAt={resultAt} /> : null}
       {t >= resultAt ? <FinderResults at={resultAt} copyAt={copyAt} /> : null}
       <Tap x={135} y={534} at={clipTapAt} />
       <Tap x={272} y={255} at={pressAt} />

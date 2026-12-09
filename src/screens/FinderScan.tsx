@@ -13,11 +13,15 @@ type Props = {
   sources: Source[];
   doneAt: number[];
   startAt: number;
+  endAt: number;
 };
 
-export const FinderScan: React.FC<Props> = ({ sources, doneAt, startAt }) => {
+export const FinderScan: React.FC<Props> = ({ sources, doneAt, startAt, endAt }) => {
   const frame = useCurrentFrame();
-  const opacity = interpolate(frame, [startAt, startAt + 6], [0, 1], CLAMP);
+  const opacity = Math.min(
+    interpolate(frame, [startAt, startAt + 8], [0, 1], CLAMP),
+    interpolate(frame, [endAt - 7, endAt], [1, 0], CLAMP),
+  );
   const fill = interpolate(frame, [startAt, ...doneAt], [0, ...doneAt.map((_, i) => (i + 1) / doneAt.length)], CLAMP);
 
   return (
