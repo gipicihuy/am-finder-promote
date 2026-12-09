@@ -59,12 +59,12 @@ const StatusBar: React.FC<{ time: string }> = ({ time }) => (
 );
 
 type Props = {
-  mix: number;
   time?: string;
+  fullBleed?: boolean;
   children: React.ReactNode;
 };
 
-export const Phone: React.FC<Props> = ({ mix, time = "11.25", children }) => (
+export const Phone: React.FC<Props> = ({ time = "11.23", fullBleed = false, children }) => (
   <div
     style={{
       position: "absolute",
@@ -73,10 +73,10 @@ export const Phone: React.FC<Props> = ({ mix, time = "11.25", children }) => (
       width: PHONE_W,
       height: PHONE_H,
       boxSizing: "border-box",
-      padding: BEZEL,
-      borderRadius: 64,
-      background: "#050506",
-      boxShadow: `inset 0 0 0 2px ${COLORS.border}, 0 40px 90px rgba(29, 27, 20, 0.3), 0 0 110px rgba(179, 38, 30, ${0.16 * (1 - mix)}), 0 0 110px rgba(0, 105, 74, ${0.18 * mix})`,
+      padding: fullBleed ? 0 : BEZEL,
+      borderRadius: fullBleed ? 0 : 64,
+      background: fullBleed ? "transparent" : "#050506",
+      boxShadow: fullBleed ? "none" : `inset 0 0 0 2px ${COLORS.border}, 0 40px 90px rgba(29, 27, 20, 0.32)`,
     }}
   >
     <div
@@ -84,7 +84,7 @@ export const Phone: React.FC<Props> = ({ mix, time = "11.25", children }) => (
         position: "relative",
         width: SCREEN_W * SCALE,
         height: SCREEN_H * SCALE,
-        borderRadius: 28 * SCALE,
+        borderRadius: fullBleed ? 0 : 28 * SCALE,
         overflow: "hidden",
         background: "#000000",
       }}
@@ -103,20 +103,22 @@ export const Phone: React.FC<Props> = ({ mix, time = "11.25", children }) => (
         }}
       >
         {children}
-        <StatusBar time={time} />
-        <div
-          style={{
-            position: "absolute",
-            left: 175,
-            top: 9,
-            width: 10,
-            height: 10,
-            borderRadius: 5,
-            background: "#000000",
-            boxShadow: "0 0 0 1.5px #1a1a1d",
-            zIndex: 60,
-          }}
-        />
+        {fullBleed ? null : <StatusBar time={time} />}
+        {fullBleed ? null : (
+          <div
+            style={{
+              position: "absolute",
+              left: 175,
+              top: 9,
+              width: 10,
+              height: 10,
+              borderRadius: 5,
+              background: "#000000",
+              boxShadow: "0 0 0 1.5px #1a1a1d",
+              zIndex: 60,
+            }}
+          />
+        )}
         <div
           style={{
             position: "absolute",

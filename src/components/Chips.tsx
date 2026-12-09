@@ -1,6 +1,6 @@
 import React from "react";
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
-import { CLAMP, EASE_IO, FONT, POP, STAGE } from "../theme";
+import { CLAMP, EASE_WIPE, FONT, SPRING_CRISP, STAGE } from "../theme";
 import { Sfx } from "./Sfx";
 import { CheckIcon, CrossIcon } from "./Ui";
 
@@ -13,7 +13,8 @@ export type ChipSpec = {
 export const Chips: React.FC<{ chips: ChipSpec[]; len: number }> = ({ chips, len }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const exit = EASE_IO(interpolate(frame, [len - 10, len], [1, 0], CLAMP));
+  const exit = interpolate(frame, [len - 7, len], [0, 1], { ...CLAMP, easing: EASE_WIPE });
+
   return (
     <div
       style={{
@@ -26,14 +27,14 @@ export const Chips: React.FC<{ chips: ChipSpec[]; len: number }> = ({ chips, len
         justifyContent: "center",
         gap: 14,
         fontFamily: FONT,
-        opacity: exit,
-        transform: `translateY(${(1 - exit) * 14}px)`,
+        transform: `translateY(${exit * 140}px)`,
       }}
     >
-      {chips.map((chip) => {
+      {chips.map((chip, idx) => {
         const bad = chip.kind === "bad";
         const color = bad ? STAGE.danger : STAGE.accent;
-        const p = Math.max(0, spring({ frame: frame - chip.at, fps, config: POP }));
+        const p = Math.max(0, spring({ frame: frame - chip.at, fps, config: SPRING_CRISP }));
+        const dir = idx % 2 === 0 ? -1 : 1;
         return (
           <div
             key={chip.label}
@@ -51,8 +52,8 @@ export const Chips: React.FC<{ chips: ChipSpec[]; len: number }> = ({ chips, len
               boxShadow: "0 6px 18px rgba(29, 27, 20, 0.08)",
               fontSize: 33,
               fontWeight: 600,
-              opacity: Math.min(1, p * 1.6),
-              transform: `translateY(${(1 - p) * 22}px) scale(${0.85 + 0.15 * p})`,
+              clipPath: `inset(0 ${(1 - Math.min(1, p)) * 100}% 0 0 round 32px)`,
+              transform: `translateX(${(1 - p) * 28 * dir}px) translateY(${(1 - p) * 16}px)`,
             }}
           >
             <Sfx name="pop" at={chip.at} volume={0.3} />

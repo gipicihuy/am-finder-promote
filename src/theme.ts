@@ -1,3 +1,4 @@
+import { Easing } from "remotion";
 import script from "./script.json";
 
 export const COLORS = {
@@ -18,8 +19,6 @@ export const COLORS = {
   dangerSoft: "rgba(255, 93, 108, 0.14)",
 } as const;
 
-// Light theme of amfinder.web.id (krem hangat). Dipakai untuk panggung video di luar HP.
-// Isi layar HP (TikTok dan finder) tetap pakai COLORS gelap di atas.
 export const STAGE = {
   canvas: "#f6efdd",
   surface: "#fdf9ee",
@@ -56,7 +55,6 @@ export const RADIUS_SM = 6;
 export const BTN_SHADOW = "inset 0 -3px 0 rgba(4, 20, 11, 0.32)";
 export const STAGE_BTN_SHADOW = "inset 0 -3px 0 rgba(0, 0, 0, 0.28)";
 
-// Font bawaan Android untuk layar TikTok (bukan AXGC)
 export const SYS_FONT = "Roboto, \"Helvetica Neue\", Arial, sans-serif";
 
 export const CLAMP = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
@@ -66,9 +64,14 @@ export const FPS = script.fps;
 export const WIDTH = script.width;
 export const HEIGHT = script.height;
 
-// Shared spring used for every pop-in so all motion has the same snappy feel
-export const POP = { damping: 13, stiffness: 150, mass: 0.6 } as const;
+export const SPRING_SNAP = { damping: 9, stiffness: 250, mass: 0.48 } as const;
+export const SPRING_SETTLE = { damping: 19, stiffness: 120, mass: 0.8 } as const;
+export const SPRING_CRISP = { damping: 24, stiffness: 320, mass: 0.4 } as const;
 
-// Easing yang dipakai semua transisi supaya geraknya seragam dan halus
+export const EASE_WIPE = Easing.bezier(0.76, 0, 0.24, 1);
+export const EASE_CAMERA = Easing.bezier(0.22, 1, 0.36, 1);
+export const EASE_FAST = Easing.bezier(0.16, 1, 0.3, 1);
 export const EASE_OUT = (t: number) => 1 - Math.pow(1 - t, 3);
 export const EASE_IO = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+export const afterHold = (frame: number, hold = 4) => Math.max(0, frame - hold);

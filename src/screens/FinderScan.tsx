@@ -1,8 +1,8 @@
 import React from "react";
-import { interpolate, useCurrentFrame } from "remotion";
+import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { Sfx } from "../components/Sfx";
 import { CheckIcon, Spinner } from "../components/Ui";
-import { CLAMP, COLORS, FONT } from "../theme";
+import { CLAMP, COLORS, EASE_WIPE, FONT, SPRING_CRISP } from "../theme";
 
 export type Source = {
   label: string;
@@ -16,13 +16,31 @@ type Props = {
   endAt: number;
 };
 
+const staggeredProgress = (frame: number, startAt: number, doneAt: number[]): number => {
+  const last = doneAt[doneAt.length - 1] ?? startAt + 30;
+  const span = Math.max(12, last - startAt);
+  const t0 = startAt;
+  const t1 = startAt + span * 0.22;
+  const t2 = startAt + span * 0.48;
+  const t3 = startAt + span * 0.62;
+  const t4 = startAt + span * 0.78;
+  const t5 = startAt + span * 0.9;
+  return interpolate(
+    frame,
+    [t0, t1, t2, t3, t4, t5, last],
+    [0.04, 0.28, 0.31, 0.67, 0.7, 0.91, 1],
+    CLAMP,
+  );
+};
+
 export const FinderScan: React.FC<Props> = ({ sources, doneAt, startAt, endAt }) => {
   const frame = useCurrentFrame();
-  const opacity = Math.min(
-    interpolate(frame, [startAt, startAt + 8], [0, 1], CLAMP),
-    interpolate(frame, [endAt - 7, endAt], [1, 0], CLAMP),
-  );
-  const fill = interpolate(frame, [startAt, ...doneAt], [0, ...doneAt.map((_, i) => (i + 1) / doneAt.length)], CLAMP);
+  const { fps } = useVideoConfig();
+  if (frame < startAt || frame >= endAt) return null;
+
+  const enter = spring({ frame: frame - startAt, fps, config: SPRING_CRISP });
+  const exit = interpolate(frame, [endAt - 6, endAt], [0, 1], { ...CLAMP, easing: EASE_WIPE });
+  const fill = staggeredProgress(frame, startAt, doneAt);
 
   return (
     <div
@@ -33,7 +51,8 @@ export const FinderScan: React.FC<Props> = ({ sources, doneAt, startAt, endAt })
         top: 392,
         fontFamily: FONT,
         color: COLORS.ink,
-        opacity,
+        transform: `translateY(${(1 - enter) * 26 - exit * 34}px)`,
+        opacity: 1 - exit,
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 12, height: 64 }}>

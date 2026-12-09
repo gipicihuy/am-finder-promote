@@ -1,6 +1,6 @@
 import React from "react";
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
-import { CLAMP, POP } from "../theme";
+import { CLAMP, SPRING_SETTLE } from "../theme";
 
 type Props = {
   fadeIn: number;
@@ -11,7 +11,7 @@ type Props = {
 export const Fade: React.FC<Props> = ({ fadeIn, rise = 0, children }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const s = spring({ frame, fps, config: POP });
+  const s = spring({ frame, fps, config: SPRING_SETTLE });
   const o = interpolate(frame, [0, fadeIn], [0, 1], CLAMP);
   return (
     <div

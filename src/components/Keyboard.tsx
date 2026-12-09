@@ -2,6 +2,20 @@ import React from "react";
 import { FONT } from "../theme";
 import { CheckIcon } from "./Ui";
 
+export const unevenTypingCount = (frame: number, startAt: number, text: string): number => {
+  if (frame < startAt) return 0;
+  let elapsed = frame - startAt;
+  let count = 0;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    const pause = ch === "/" || ch === "." || ch === "@" || ch === " " ? 4 : i % 3 === 0 ? 2 : 1;
+    if (elapsed < pause) break;
+    elapsed -= pause;
+    count++;
+  }
+  return count;
+};
+
 const ROWS = ["qwertyuiop", "asdfghjkl", "zxcvbnm"];
 const NUMS = "1234567890";
 

@@ -1,9 +1,9 @@
 import React from "react";
-import { Easing, interpolate, useCurrentFrame } from "remotion";
-import { Keyboard } from "../components/Keyboard";
+import { interpolate, useCurrentFrame } from "remotion";
+import { Keyboard, unevenTypingCount } from "../components/Keyboard";
 import { Sfx } from "../components/Sfx";
 import { Tap } from "../components/Tap";
-import { CLAMP } from "../theme";
+import { CLAMP, EASE_FAST } from "../theme";
 import { findWord, type LineTiming } from "../timeline";
 import { FinderPage, LINK, SCROLL_ON_SEARCH, SEARCH_BTN_CENTER } from "./FinderPage";
 import { FinderResults } from "./FinderResults";
@@ -19,25 +19,30 @@ type Props = {
   paste: LineTiming;
   scan: LineTiming;
   result: LineTiming;
+  startFrame?: number;
 };
 
-export const FinderFlow: React.FC<Props> = ({ paste, scan, result }) => {
+export const FinderFlow: React.FC<Props> = ({ paste, scan, result, startFrame }) => {
   const t = useCurrentFrame();
-  const scanOff = scan.startFrame - paste.startFrame;
-  const resultOff = result.startFrame - paste.startFrame;
-  const clipTapAt = (findWord(paste, "tempel")?.start ?? 20) + 4;
+  const base = startFrame ?? paste.startFrame;
+  const shift = base - paste.startFrame;
+  const scanOff = scan.startFrame - base;
+  const resultOff = result.startFrame - base;
+  const clipTapAt = Math.max(4, (findWord(paste, "tempel")?.start ?? 20) + 4 - shift);
   const pressAt = scanOff + 6;
   const doneAt = SOURCES.map((s) => scanOff + (findWord(scan, s.needle)?.start ?? 30) + 6);
   const resultAt = resultOff + 4;
   const copyAt = resultOff + (findWord(result, "tinggal")?.start ?? 40) + 8;
 
   const typed = t >= clipTapAt + 3;
+  const keys = "amf";
+  const keyIdx = unevenTypingCount(t, 1, keys);
+  const activeKey = !typed && t < clipTapAt - 3 && keyIdx < keys.length ? keys[keyIdx] : undefined;
   const keyboard = t < pressAt;
-  const kbSlide = Math.min(1, Math.max(0, t / 10), 1 - Math.max(0, Math.min(1, (t - pressAt) / 8)));
-  const kbEase = 1 - Math.pow(1 - kbSlide, 3);
+  const kbSlide = Math.min(1, Math.max(0, t / 8), 1 - Math.max(0, Math.min(1, (t - pressAt) / 7)));
+  const kbEase = EASE_FAST(kbSlide);
   const busy = t >= pressAt + 3 && t < resultAt;
-  // setelah Cari ditekan halaman bergulir naik, seperti di HP asli, supaya area hasil kelihatan
-  const scrollY = interpolate(t, [pressAt + 2, pressAt + 14], [0, SCROLL_ON_SEARCH], { ...CLAMP, easing: Easing.out(Easing.cubic) });
+  const scrollY = interpolate(t, [pressAt + 2, pressAt + 14], [0, SCROLL_ON_SEARCH], { ...CLAMP, easing: EASE_FAST });
 
   return (
     <>
@@ -46,7 +51,7 @@ export const FinderFlow: React.FC<Props> = ({ paste, scan, result }) => {
       <FinderPage typed={typed} focused={keyboard} busy={busy} pressed={t >= pressAt && t < pressAt + 3} scrollY={scrollY} />
       {t < pressAt + 8 ? (
         <div style={{ position: "absolute", inset: 0, transform: `translateY(${(1 - kbEase) * 120}px)`, opacity: kbEase }}>
-          <Keyboard clip={typed ? undefined : LINK} />
+          <Keyboard clip={typed ? undefined : LINK} active={activeKey} />
         </div>
       ) : null}
       {t >= pressAt && t < resultAt ? <FinderScan sources={SOURCES} doneAt={doneAt} startAt={pressAt + 4} endAt={resultAt} /> : null}

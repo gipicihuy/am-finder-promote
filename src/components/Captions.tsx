@@ -1,7 +1,8 @@
 import React from "react";
-import { useCurrentFrame } from "remotion";
-import { EASE_OUT, FONT, STAGE } from "../theme";
+import { spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { FONT, SPRING_CRISP, SPRING_SNAP, STAGE } from "../theme";
 import type { LineTiming } from "../timeline";
+import { Sfx } from "./Sfx";
 
 type Props = {
   line: LineTiming;
@@ -10,10 +11,9 @@ type Props = {
 
 export const Captions: React.FC<Props> = ({ line, color }) => {
   const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
   const chunk = line.chunks.find((c) => frame >= c.start && frame < c.end);
   if (!chunk) return null;
-  const k = Math.min(1, (frame - chunk.start + 1) / 7, (chunk.end - frame) / 7);
-  const chunkOpacity = EASE_OUT(Math.max(0, Math.min(1, k)));
 
   return (
     <div
@@ -29,6 +29,9 @@ export const Captions: React.FC<Props> = ({ line, color }) => {
         fontFamily: FONT,
       }}
     >
+      {chunk.words.map((word, i) =>
+        word.hl ? <Sfx key={`sfx-${chunk.start}-${i}`} name="tick" at={word.start} volume={0.32} /> : null,
+      )}
       <div
         style={{
           display: "flex",
@@ -38,27 +41,34 @@ export const Captions: React.FC<Props> = ({ line, color }) => {
           maxWidth: 920,
           boxSizing: "border-box",
           padding: "20px 0",
-          borderRadius: 36,
           fontSize: 64,
           fontWeight: 700,
           lineHeight: 1.2,
           textAlign: "center",
-          opacity: chunkOpacity,
-          transform: `translateY(${(1 - chunkOpacity) * 14}px)`,
         }}
       >
-        {chunk.words.map((word, i) => (
-          <span
-            key={`${chunk.start}-${i}`}
-            style={{
-              opacity: 0.3 + 0.7 * Math.max(0, Math.min(1, (frame - word.start + 1) / 6)),
-              transform: `translateY(${(1 - Math.max(0, Math.min(1, (frame - word.start + 1) / 6))) * 10}px)`,
-              color: word.hl ? color : STAGE.ink,
-            }}
-          >
-            {word.text}
-          </span>
-        ))}
+        {chunk.words.map((word, i) => {
+          const started = frame >= word.start;
+          const rel = frame - word.start;
+          const p = started ? spring({ frame: rel, fps, config: word.hl ? SPRING_SNAP : SPRING_CRISP }) : 0;
+          const rot = word.hl && started ? (1 - Math.min(1.15, p)) * (i % 2 === 0 ? -4.5 : 4.5) : 0;
+          const sc = word.hl && started ? 0.8 + 0.2 * p : 0.92 + 0.08 * p;
+          const ty = started ? (1 - p) * (word.hl ? 18 : 10) : 14;
+
+          return (
+            <span
+              key={`${chunk.start}-${i}`}
+              style={{
+                display: "inline-block",
+                opacity: started ? Math.min(1, 0.25 + 0.75 * p * 1.4) : 0.18,
+                transform: `translateY(${ty}px) scale(${sc}) rotate(${rot}deg)`,
+                color: word.hl ? color : STAGE.ink,
+              }}
+            >
+              {word.text}
+            </span>
+          );
+        })}
       </div>
     </div>
   );

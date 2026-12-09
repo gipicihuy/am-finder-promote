@@ -3,7 +3,7 @@ import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { Sfx } from "../components/Sfx";
 import { Tap } from "../components/Tap";
 import { Glyph } from "../components/Ui";
-import { BTN_SHADOW, CLAMP, COLORS, FONT, POP } from "../theme";
+import { BTN_SHADOW, CLAMP, COLORS, EASE_FAST, FONT, SPRING_CRISP, SPRING_SETTLE, SPRING_SNAP } from "../theme";
 import { COPY, DOWNLOAD, EYE, HEART_O, NOTE, OPEN } from "./icons";
 import { Ornament } from "./FinderPage";
 
@@ -57,6 +57,8 @@ const Thumb: React.FC<{ xml?: boolean }> = ({ xml }) =>
 const Card: React.FC<{
   top: number;
   p: number;
+  offsetX?: number;
+  offsetY?: number;
   xml?: boolean;
   badge: string;
   meta?: string;
@@ -64,7 +66,7 @@ const Card: React.FC<{
   action: string;
   actionIcon: string;
   copied?: boolean;
-}> = ({ top, p, xml, badge, meta, url, action, actionIcon, copied }) => (
+}> = ({ top, p, offsetX = 0, offsetY = 30, xml, badge, meta, url, action, actionIcon, copied }) => (
   <div
     style={{
       position: "absolute",
@@ -77,8 +79,8 @@ const Card: React.FC<{
       borderRadius: 14,
       background: COLORS.surface,
       border: `1.5px solid ${copied ? COLORS.accent : COLORS.border}`,
-      opacity: Math.min(1, p * 1.6),
-      transform: `translateY(${(1 - p) * 30}px) scale(${0.95 + 0.05 * p})`,
+      opacity: Math.min(1, p * 2.4),
+      transform: `translate(${(1 - p) * offsetX}px, ${(1 - p) * offsetY}px) scale(${0.94 + 0.06 * p})`,
     }}
   >
     <div style={{ display: "flex", gap: 12 }}>
@@ -157,21 +159,25 @@ export const FinderResults: React.FC<Props> = ({ at, copyAt }) => {
   const { fps } = useVideoConfig();
   const copied = frame >= copyAt + 2;
   const toast = interpolate(frame, [copyAt + 2, copyAt + 8, copyAt + 40, copyAt + 50], [0, 1, 1, 0], CLAMP);
-  const layer = interpolate(frame, [at, at + 10], [0, 1], CLAMP);
-  const pop = (i: number) => Math.max(0, spring({ frame: frame - (at + 4 + i * 6), fps, config: POP }));
+  const statP = interpolate(frame, [at, at + 10], [0, 1], { ...CLAMP, easing: EASE_FAST });
+  const soundP = Math.max(0, spring({ frame: frame - (at + 4), fps, config: SPRING_CRISP }));
+  const card1P = Math.max(0, spring({ frame: frame - (at + 9), fps, config: SPRING_SNAP }));
+  const card2P = Math.max(0, spring({ frame: frame - (at + 18), fps, config: SPRING_SETTLE }));
 
   return (
-    <div style={{ position: "absolute", inset: 0, background: COLORS.canvas, fontFamily: FONT, color: COLORS.ink, opacity: layer }}>
+    <div style={{ position: "absolute", inset: 0, background: COLORS.canvas, fontFamily: FONT, color: COLORS.ink }}>
       <Sfx name="success" at={at} volume={0.5} />
+      <Sfx name="pop" at={at + 9} volume={0.35} />
+      <Sfx name="pop" at={at + 18} volume={0.3} />
       <Sfx name="click" at={copyAt} volume={0.6} />
 
-      <div style={{ position: "absolute", left: 14, right: 14, top: 44, display: "flex", opacity: pop(0), transform: `translateY(${(1 - pop(0)) * 16}px)` }}>
+      <div style={{ position: "absolute", left: 14, right: 14, top: 44, display: "flex", opacity: Math.min(1, statP * 2), transform: `translateX(${(1 - statP) * -28}px)` }}>
         <Stat icon={<Glyph path={EYE} size={19} color={COLORS.ink} />} label="DITONTON" value="576.3 K" />
         <Stat icon={<Glyph path={HEART_O} size={17} color={COLORS.ink} />} label="SUKA" value="85.3 K" />
       </div>
       <div style={{ position: "absolute", left: 14, right: 14, top: 96, height: 1, background: COLORS.border }} />
 
-      <div style={{ position: "absolute", left: 14, right: 14, top: 108, height: 50, display: "flex", alignItems: "center", gap: 11, opacity: pop(1), transform: `translateY(${(1 - pop(1)) * 16}px)` }}>
+      <div style={{ position: "absolute", left: 14, right: 14, top: 108, height: 50, display: "flex", alignItems: "center", gap: 11, opacity: Math.min(1, soundP * 2), transform: `translateY(${(1 - soundP) * 18}px) scale(${0.96 + 0.04 * soundP})` }}>
         <div style={{ width: 46, height: 46, borderRadius: 8, background: "linear-gradient(135deg,#f6b8d4,#c5d8ff)", position: "relative", flexShrink: 0 }}>
           <div style={{ position: "absolute", right: -5, bottom: -5, width: 19, height: 19, borderRadius: 10, background: COLORS.accent, display: "flex", alignItems: "center", justifyContent: "center" }}>
             <Glyph path={NOTE} size={11} color={COLORS.accentInk} />
@@ -189,14 +195,14 @@ export const FinderResults: React.FC<Props> = ({ at, copyAt }) => {
         </div>
       </div>
 
-      <div style={{ position: "absolute", left: 14, top: 178, display: "flex", alignItems: "center", gap: 9, fontSize: 24, fontWeight: 700, letterSpacing: "-0.035em", opacity: pop(1) }}>
+      <div style={{ position: "absolute", left: 14, top: 178, display: "flex", alignItems: "center", gap: 9, fontSize: 24, fontWeight: 700, letterSpacing: "-0.035em", opacity: Math.min(1, soundP * 2) }}>
         <Ornament />
         Link preset
         <span style={{ padding: "1px 11px", borderRadius: 8, border: "1px solid rgba(5,250,168,0.45)", background: COLORS.accentSoft, color: COLORS.accent, fontSize: 18 }}>2</span>
       </div>
 
-      <Card top={232} p={pop(2)} badge="5MB" url="https://alight.link/a1b2c3d4e5" action="Buka" actionIcon={OPEN} copied={copied} />
-      <Card top={434} p={pop(3)} xml badge="XML" meta="103.0 KB · dari akun ini" url="https://drive.google.com/file/d/1AbCdEf..." action="Ambil file" actionIcon={DOWNLOAD} />
+      <Card top={232} p={card1P} offsetX={-36} offsetY={22} badge="5MB" url="https://alight.link/a1b2c3d4e5" action="Buka" actionIcon={OPEN} copied={copied} />
+      <Card top={434} p={card2P} offsetX={42} offsetY={34} xml badge="XML" meta="103.0 KB · dari akun ini" url="https://drive.google.com/file/d/1AbCdEf..." action="Ambil file" actionIcon={DOWNLOAD} />
 
       <Tap x={316} y={341} at={copyAt} />
       <div style={{ position: "absolute", left: 0, right: 0, top: 676, display: "flex", justifyContent: "center", opacity: toast, transform: `translateY(${(1 - toast) * 10}px)` }}>
