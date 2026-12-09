@@ -62,10 +62,11 @@ def synth(text, path):
 
 def main():
     if not API_KEY:
-        raise SystemExit(
-            "ELEVENLABS_API_KEY belum diisi. Buka Settings > Secrets and variables > Actions di repo ini, "
-            "tambahkan secret bernama ELEVENLABS_API_KEY (API key dari elevenlabs.io), lalu Run workflow lagi."
+        print(
+            "ELEVENLABS_API_KEY tidak ada, narasi dilewati. Video tetap dirender memakai "
+            "public/voice yang sudah ada (atau tanpa suara kalau belum ada)."
         )
+        return
     with open(os.path.join(ROOT, "src", "script.json"), encoding="utf-8") as handle:
         script = json.load(handle)
     os.makedirs(OUT_DIR, exist_ok=True)
