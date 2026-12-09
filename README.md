@@ -1,1 +1,27 @@
-# INI TOLONG DI ISI YAA
+# am-finder-promote
+
+Video promosi untuk AM Preset Finder (amfinder.web.id). Dibuat dengan Remotion, 1080x1920, 30 fps, narasi TTS dan SFX sintetis.
+
+## Render lewat GitHub Actions
+
+1. Buka tab Actions, pilih Render promo video, lalu Run workflow.
+2. Pilih suara (`id-ID-ArdiNeural` cowok, `id-ID-GadisNeural` cewek) dan kecepatan bicara.
+3. Centang release kalau MP4 mau diterbitkan permanen di GitHub Releases.
+4. Setelah selesai, unduh `am-finder-promo` dari bagian Artifacts. Isinya `promo.mp4` dan `contact-sheet.png`.
+
+Narasi dibuat otomatis oleh `scripts/tts.py` (edge-tts), durasi tiap klip dibaca lalu timeline video menyesuaikan sendiri.
+
+## Ubah isi
+
+- Naskah dan penanda kata yang diwarnai ada di `src/script.json`. Field `say` adalah teks yang dibacakan, `parts` adalah teks yang tampil di caption (`hl` untuk kata beraksen).
+- Scene ada di `src/scenes`, warna dan font di `src/theme.ts`.
+- SFX dibuat ulang dengan `npm run sfx`.
+
+## Preview lokal
+
+```bash
+npm install
+npm run studio
+```
+
+Tanpa narasi, preview memakai estimasi durasi dari `public/voice/manifest.json` dan tidak ada suara voice over.

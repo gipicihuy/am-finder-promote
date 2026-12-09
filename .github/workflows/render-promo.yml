@@ -27,9 +27,6 @@ jobs:
     name: Render video
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    defaults:
-      run:
-        working-directory: video
 
     steps:
       - name: Checkout
@@ -40,7 +37,6 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: video/package-lock.json
 
       - name: Setup Python
         uses: actions/setup-python@v5
@@ -79,8 +75,8 @@ jobs:
         with:
           name: am-finder-promo
           path: |
-            video/out/promo.mp4
-            video/out/contact-sheet.png
+            out/promo.mp4
+            out/contact-sheet.png
           retention-days: 7
 
       - name: Publish release
