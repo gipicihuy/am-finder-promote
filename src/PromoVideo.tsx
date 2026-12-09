@@ -45,9 +45,9 @@ const PhoneStage: React.FC = () => {
         transform: `translateY(${(1 - enter) * 40 - out * 36}px) scale(${(0.96 + 0.04 * enter) * (1 - 0.05 * out)})`,
       }}
     >
-    <Phone mix={mix}>
+    <Phone mix={mix} time="11.23">
       <Sequence from={hook.startFrame} durationInFrames={solution.startFrame - hook.startFrame + OVERLAP}>
-        <TiktokFlow hook={hook} problem={problem} />
+        <TiktokFlow hook={hook} problem={problem} length={solution.startFrame - hook.startFrame + OVERLAP} />
       </Sequence>
       <Sequence from={solution.startFrame} durationInFrames={doneStep.start - solution.startFrame + EXIT}>
         <Sfx name="whoosh" at={0} volume={0.3} />

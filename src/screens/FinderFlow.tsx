@@ -1,10 +1,11 @@
 import React from "react";
-import { useCurrentFrame } from "remotion";
+import { Easing, interpolate, useCurrentFrame } from "remotion";
 import { Keyboard } from "../components/Keyboard";
 import { Sfx } from "../components/Sfx";
 import { Tap } from "../components/Tap";
+import { CLAMP } from "../theme";
 import { findWord, type LineTiming } from "../timeline";
-import { FinderPage, LINK } from "./FinderPage";
+import { FinderPage, LINK, SCROLL_ON_SEARCH, SEARCH_BTN_CENTER } from "./FinderPage";
 import { FinderResults } from "./FinderResults";
 import { FinderScan, type Source } from "./FinderScan";
 
@@ -35,12 +36,14 @@ export const FinderFlow: React.FC<Props> = ({ paste, scan, result }) => {
   const kbSlide = Math.min(1, Math.max(0, t / 10), 1 - Math.max(0, Math.min(1, (t - pressAt) / 8)));
   const kbEase = 1 - Math.pow(1 - kbSlide, 3);
   const busy = t >= pressAt + 3 && t < resultAt;
+  // setelah Cari ditekan halaman bergulir naik, seperti di HP asli, supaya area hasil kelihatan
+  const scrollY = interpolate(t, [pressAt + 2, pressAt + 14], [0, SCROLL_ON_SEARCH], { ...CLAMP, easing: Easing.out(Easing.cubic) });
 
   return (
     <>
       <Sfx name="click" at={clipTapAt} volume={0.6} />
       <Sfx name="click" at={pressAt} volume={0.7} />
-      <FinderPage typed={typed} focused={keyboard} busy={busy} pressed={t >= pressAt && t < pressAt + 3} />
+      <FinderPage typed={typed} focused={keyboard} busy={busy} pressed={t >= pressAt && t < pressAt + 3} scrollY={scrollY} />
       {t < pressAt + 8 ? (
         <div style={{ position: "absolute", inset: 0, transform: `translateY(${(1 - kbEase) * 120}px)`, opacity: kbEase }}>
           <Keyboard clip={typed ? undefined : LINK} />
@@ -49,7 +52,7 @@ export const FinderFlow: React.FC<Props> = ({ paste, scan, result }) => {
       {t >= pressAt && t < resultAt ? <FinderScan sources={SOURCES} doneAt={doneAt} startAt={pressAt + 4} endAt={resultAt} /> : null}
       {t >= resultAt ? <FinderResults at={resultAt} copyAt={copyAt} /> : null}
       <Tap x={135} y={534} at={clipTapAt} />
-      <Tap x={305} y={305} at={pressAt} />
+      <Tap x={SEARCH_BTN_CENTER.x} y={SEARCH_BTN_CENTER.y} at={pressAt} />
     </>
   );
 };

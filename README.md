@@ -16,6 +16,8 @@ Narasi dibuat otomatis oleh `scripts/tts.py` (edge-tts), durasi tiap klip dibaca
 - Naskah dan penanda kata yang diwarnai ada di `src/script.json`. Field `say` adalah teks yang dibacakan, `parts` adalah teks yang tampil di caption (`hl` untuk kata beraksen).
 - Tahapan video (Masalah, Langkah 1 sampai 3, Selesai) ada di `src/steps.ts`, chip tiap tahap di `src/chips.ts`.
 - Isi layar HP ada di `src/screens`, scene penutup di `src/scenes`, warna dan font di `src/theme.ts`.
+- Layar TikTok di awal video adalah rekaman layar asli di `public/tiktok/search.mp4` (30fps, tanpa suara). Ganti file itu untuk memakai rekaman lain. Kecepatannya menyesuaikan durasi narasi otomatis, lihat `src/screens/TiktokFlow.tsx`.
+- Tampilan halaman AM Finder (header, tab URL Video / Cari Preset, kolom cari) mengikuti `app/globals.css` dan `components/Finder.tsx` di repo am-finder. Ukuran dan posisinya ada di `LAYOUT` dalam `src/screens/FinderPage.tsx`.
 - SFX dibuat ulang dengan `npm run sfx`.
 
 ## Preview lokal
