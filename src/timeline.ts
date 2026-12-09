@@ -110,5 +110,5 @@ export const lineById = (id: string): LineTiming => {
   return found;
 };
 
-export const findWord = (line: LineTiming, needle: string): WordTiming | undefined =>
-  line.words.find((word) => word.text.toLowerCase().startsWith(needle.toLowerCase()));
+export const findWord = (line: LineTiming, needle: string, nth = 0): WordTiming | undefined =>
+  line.words.filter((word) => word.text.toLowerCase().startsWith(needle.toLowerCase()))[nth];

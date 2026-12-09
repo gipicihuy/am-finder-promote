@@ -1,73 +1,80 @@
 import React from "react";
-import { AbsoluteFill, Sequence, staticFile } from "remotion";
+import { AbsoluteFill, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { Audio } from "@remotion/media";
-import { Background } from "./components/Background";
 import { Captions } from "./components/Captions";
-import { SceneShell } from "./components/SceneShell";
-import { AppDemo } from "./scenes/AppDemo";
+import { Chips } from "./components/Chips";
+import { Phone } from "./components/Phone";
+import { Progress } from "./components/Progress";
+import { StepHeader } from "./components/StepHeader";
+import { WIPE_FRAMES, WIPE_SWAP, Wipe } from "./components/Wipe";
+import { CHIPS } from "./chips";
 import { Cta } from "./scenes/Cta";
-import { Hook } from "./scenes/Hook";
-import { Problem } from "./scenes/Problem";
+import { FinderFlow } from "./screens/FinderFlow";
+import { TiktokFlow } from "./screens/TiktokFlow";
+import { STEPS, stepOfLine } from "./steps";
+import { COLORS, TONE } from "./theme";
 import { TIMELINE, VOICE_READY, lineById } from "./timeline";
 
-export const PromoVideo: React.FC = () => {
-  const hook = lineById("hook");
-  const problem = lineById("problem");
-  const solution = lineById("solution");
-  const scan = lineById("scan");
-  const result = lineById("result");
-  const cta = lineById("cta");
-  const demoDuration = result.startFrame + result.durationFrames - solution.startFrame;
+const hook = lineById("hook");
+const problem = lineById("problem");
+const solution = lineById("solution");
+const scan = lineById("scan");
+const result = lineById("result");
+const doneStep = STEPS[STEPS.length - 1];
 
+const PhoneStage: React.FC = () => {
+  const frame = useCurrentFrame();
+  const tone = frame < solution.startFrame ? "danger" : "accent";
   return (
-    <AbsoluteFill>
-      <Background />
-
-      <Sequence from={hook.startFrame} durationInFrames={hook.durationFrames} name="Hook">
-        <SceneShell duration={hook.durationFrames}>
-          <Hook line={hook} />
-        </SceneShell>
+    <Phone tone={tone}>
+      <Sequence from={hook.startFrame} durationInFrames={solution.startFrame - hook.startFrame}>
+        <TiktokFlow hook={hook} problem={problem} />
       </Sequence>
-
-      <Sequence from={problem.startFrame} durationInFrames={problem.durationFrames} name="Problem">
-        <SceneShell duration={problem.durationFrames}>
-          <Problem line={problem} />
-        </SceneShell>
+      <Sequence from={solution.startFrame} durationInFrames={doneStep.start - solution.startFrame}>
+        <FinderFlow paste={solution} scan={scan} result={result} />
       </Sequence>
-
-      <Sequence from={solution.startFrame} durationInFrames={demoDuration} name="Demo">
-        <SceneShell duration={demoDuration}>
-          <AppDemo l3={solution} l4={scan} l5={result} />
-        </SceneShell>
-      </Sequence>
-
-      <Sequence from={cta.startFrame} durationInFrames={cta.durationFrames} name="CTA">
-        <SceneShell duration={cta.durationFrames}>
-          <Cta />
-        </SceneShell>
-      </Sequence>
-
-      {TIMELINE.map((line) => (
-        <Sequence
-          key={line.id}
-          from={line.startFrame}
-          durationInFrames={line.durationFrames}
-          name={`Caption ${line.id}`}
-        >
-          <Captions line={line} />
-        </Sequence>
-      ))}
-
-      {VOICE_READY
-        ? TIMELINE.map((line) => (
-            <Audio
-              key={line.id}
-              src={staticFile(`voice/${line.id}.mp3`)}
-              from={line.voiceFrom}
-              durationInFrames={line.voiceFrames + 6}
-            />
-          ))
-        : null}
-    </AbsoluteFill>
+    </Phone>
   );
 };
+
+export const PromoVideo: React.FC = () => (
+  <AbsoluteFill style={{ backgroundColor: COLORS.canvas }}>
+    {STEPS.map((step) => (
+      <Sequence key={step.id} from={step.start} durationInFrames={step.end - step.start} name={step.pill}>
+        <StepHeader step={step} />
+        <Chips chips={CHIPS[step.id]} />
+      </Sequence>
+    ))}
+
+    <Sequence from={0} durationInFrames={doneStep.start} name="Phone">
+      <PhoneStage />
+    </Sequence>
+
+    <Sequence from={doneStep.start} durationInFrames={doneStep.end - doneStep.start} name="Closing">
+      <Cta />
+    </Sequence>
+
+    <Sequence from={solution.startFrame - WIPE_SWAP} durationInFrames={WIPE_FRAMES} name="Wipe">
+      <Wipe />
+    </Sequence>
+
+    <Progress />
+
+    {TIMELINE.map((line) => (
+      <Sequence key={line.id} from={line.startFrame} durationInFrames={line.durationFrames} name={`Caption ${line.id}`}>
+        <Captions line={line} color={TONE[stepOfLine(line.id).tone]} />
+      </Sequence>
+    ))}
+
+    {VOICE_READY
+      ? TIMELINE.map((line) => (
+          <Audio
+            key={line.id}
+            src={staticFile(`voice/${line.id}.mp3`)}
+            from={line.voiceFrom}
+            durationInFrames={line.voiceFrames + 6}
+          />
+        ))
+      : null}
+  </AbsoluteFill>
+);
