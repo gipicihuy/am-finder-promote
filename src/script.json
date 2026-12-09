@@ -10,54 +10,96 @@
       "id": "hook",
       "say": "Nemu preset Alait Motion keren di TikTok, tapi link-nya nggak ada?",
       "parts": [
-        { "t": "Nemu preset Alight Motion keren di TikTok, tapi " },
-        { "t": "link-nya nggak ada", "hl": true },
-        { "t": "?" }
+        {
+          "t": "Nemu preset Alight Motion keren di TikTok, tapi "
+        },
+        {
+          "t": "link-nya nggak ada",
+          "hl": true
+        },
+        {
+          "t": "?"
+        }
       ]
     },
     {
       "id": "problem",
-      "say": "Komentar penuh minta link, bio kosong.",
+      "say": "Males scroll komentar nyari link preset, bio juga kosong.",
       "parts": [
-        { "t": "Komentar penuh minta link, " },
-        { "t": "bio kosong", "hl": true },
-        { "t": "." }
+        {
+          "t": "Males scroll komentar nyari link preset, "
+        },
+        {
+          "t": "bio juga kosong",
+          "hl": true
+        },
+        {
+          "t": "."
+        }
       ]
     },
     {
       "id": "solution",
       "say": "Santai. Tempel link videonya di Ei Em Finder.",
       "parts": [
-        { "t": "Santai. Tempel link videonya di " },
-        { "t": "AM Finder", "hl": true },
-        { "t": "." }
+        {
+          "t": "Santai. Tempel link videonya di "
+        },
+        {
+          "t": "AM Finder",
+          "hl": true
+        },
+        {
+          "t": "."
+        }
       ]
     },
     {
       "id": "scan",
       "say": "Dia cari otomatis di deskripsi, bio, sampai komentar.",
       "parts": [
-        { "t": "Dia cari " },
-        { "t": "otomatis", "hl": true },
-        { "t": " di deskripsi, bio, sampai komentar." }
+        {
+          "t": "Dia cari "
+        },
+        {
+          "t": "otomatis",
+          "hl": true
+        },
+        {
+          "t": " di deskripsi, bio, sampai komentar."
+        }
       ]
     },
     {
       "id": "result",
       "say": "Link preset langsung muncul. Tinggal salin.",
       "parts": [
-        { "t": "Link preset langsung muncul. " },
-        { "t": "Tinggal salin", "hl": true },
-        { "t": "." }
+        {
+          "t": "Link preset langsung muncul. "
+        },
+        {
+          "t": "Tinggal salin",
+          "hl": true
+        },
+        {
+          "t": "."
+        }
       ]
     },
     {
       "id": "cta",
       "say": "Ei Em Finder. Tanpa akun, tanpa iklan.",
       "parts": [
-        { "t": "AM Finder. Tanpa akun, " },
-        { "t": "tanpa iklan", "hl": true },
-        { "t": "." }
+        {
+          "t": "AM Finder. Tanpa akun, "
+        },
+        {
+          "t": "tanpa iklan",
+          "hl": true
+        },
+        {
+          "t": "."
+        }
       ]
     }
   ]
