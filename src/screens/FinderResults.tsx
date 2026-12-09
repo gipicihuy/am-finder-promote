@@ -3,10 +3,10 @@ import { Easing, interpolate, useCurrentFrame } from "remotion";
 import { Sfx } from "../components/Sfx";
 import { Tap } from "../components/Tap";
 import { CheckIcon } from "../components/Ui";
-import { CLAMP, COLORS, FONT } from "../theme";
+import { BTN_SHADOW, CLAMP, COLORS, FONT, RADIUS, RADIUS_SM } from "../theme";
 
 const RESULTS = [
-  { badge: "5MB", title: "5MB link", url: "alight.link/a1b2c3", primary: "Open preset" },
+  { badge: "5MB", title: "5MB link", url: "alight.link/a1b2c3", primary: "Open" },
   { badge: "XML", title: "XML Google Drive link", url: "drive.google.com/file/d/1AbC...", primary: "Get file" },
 ];
 
@@ -16,13 +16,14 @@ const Button: React.FC<{ label: string; filled?: boolean; done?: boolean }> = ({
       flex: 1,
       height: 36,
       boxSizing: "border-box",
-      borderRadius: 10,
+      borderRadius: RADIUS,
       display: "flex",
       alignItems: "center",
       justifyContent: "center",
       gap: 6,
       fontSize: 13,
-      fontWeight: 700,
+      fontWeight: 800,
+      boxShadow: filled || done ? BTN_SHADOW : "none",
       background: filled || done ? COLORS.accent : COLORS.surface3,
       color: filled || done ? COLORS.accentInk : COLORS.ink,
       border: filled || done ? "1px solid transparent" : `1px solid ${COLORS.border}`,
@@ -81,11 +82,14 @@ export const FinderResults: React.FC<Props> = ({ at, copyAt }) => {
             <div style={{ display: "flex", alignItems: "center", gap: 10, height: 26 }}>
               <span
                 style={{
-                  padding: "2px 9px",
-                  borderRadius: 7,
+                  padding: "3px 8px",
+                  borderRadius: RADIUS_SM,
+                  border: "1px solid rgba(5, 250, 168, 0.45)",
                   background: COLORS.accentSoft,
                   color: COLORS.accent,
-                  fontSize: 12,
+                  fontSize: 10.5,
+                  letterSpacing: "0.04em",
+                  textTransform: "uppercase",
                   fontWeight: 700,
                 }}
               >
@@ -95,7 +99,7 @@ export const FinderResults: React.FC<Props> = ({ at, copyAt }) => {
             </div>
             <div style={{ marginTop: 6, height: 18, fontSize: 12, color: COLORS.muted }}>{row.url}</div>
             <div style={{ marginTop: 12, display: "flex", gap: 10 }}>
-              <Button label={isCopied ? "Copied" : "Copy link"} done={isCopied} />
+              <Button label={isCopied ? "Copied" : "Copy"} done={isCopied} />
               <Button label={row.primary} filled />
             </div>
           </div>

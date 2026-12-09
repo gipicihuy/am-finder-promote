@@ -3,11 +3,13 @@ import script from "./script.json";
 export const COLORS = {
   canvas: "#0f0f10",
   surface: "#17171a",
-  surface2: "#1e1e22",
-  surface3: "#26262b",
+  surface2: "#212126",
+  surface3: "#2b2b31",
   ink: "#f2f2f3",
-  muted: "#9b9ba3",
-  border: "#2c2c33",
+  muted: "#a8a8b1",
+  border: "#35353d",
+  borderStrong: "#46464f",
+  textSoft: "#c9c9d0",
   accent: "#05FAA8",
   accentInk: "#04140b",
   accentSoft: "rgba(5, 250, 168, 0.12)",
@@ -32,6 +34,10 @@ export const TONE_GLOW: Record<Tone, string> = {
   accent: "rgba(5, 250, 168, 0.2)",
   danger: "rgba(255, 93, 108, 0.22)",
 };
+
+export const RADIUS = 8;
+export const RADIUS_SM = 6;
+export const BTN_SHADOW = "inset 0 -3px 0 rgba(4, 20, 11, 0.32)";
 
 export const CLAMP = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
