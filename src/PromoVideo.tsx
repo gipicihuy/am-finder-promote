@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Easing, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Easing, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { Audio } from "@remotion/media";
 import { Captions } from "./components/Captions";
 import { Chips } from "./components/Chips";
@@ -13,7 +13,7 @@ import { Cta } from "./scenes/Cta";
 import { FinderFlow } from "./screens/FinderFlow";
 import { TiktokFlow } from "./screens/TiktokFlow";
 import { STEPS, stepOfLine } from "./steps";
-import { CLAMP, COLORS, TONE } from "./theme";
+import { CLAMP, COLORS, POP, TONE } from "./theme";
 import { TIMELINE, VOICE_READY, lineById } from "./timeline";
 
 const hook = lineById("hook");
@@ -27,11 +27,14 @@ const OVERLAP = 16;
 
 const PhoneStage: React.FC = () => {
   const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const enter = spring({ frame, fps, config: POP });
   const mix = interpolate(frame, [solution.startFrame, solution.startFrame + OVERLAP + 10], [0, 1], {
     ...CLAMP,
     easing: Easing.inOut(Easing.cubic),
   });
   return (
+    <div style={{ position: "absolute", inset: 0, transform: `translateY(${(1 - enter) * 40}px) scale(${0.96 + 0.04 * enter})` }}>
     <Phone mix={mix}>
       <Sequence from={hook.startFrame} durationInFrames={solution.startFrame - hook.startFrame + OVERLAP}>
         <TiktokFlow hook={hook} problem={problem} />
@@ -43,6 +46,7 @@ const PhoneStage: React.FC = () => {
         </Fade>
       </Sequence>
     </Phone>
+    </div>
   );
 };
 

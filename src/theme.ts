@@ -45,3 +45,6 @@ export const FONT = "AXGC, sans-serif";
 export const FPS = script.fps;
 export const WIDTH = script.width;
 export const HEIGHT = script.height;
+
+// Shared spring used for every pop-in so all motion has the same snappy feel
+export const POP = { damping: 13, stiffness: 150, mass: 0.6 } as const;

@@ -1,9 +1,9 @@
 import React from "react";
-import { Easing, interpolate, useCurrentFrame } from "remotion";
+import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { Sfx } from "../components/Sfx";
 import { Tap } from "../components/Tap";
 import { CheckIcon } from "../components/Ui";
-import { BTN_SHADOW, CLAMP, COLORS, FONT, RADIUS, RADIUS_SM } from "../theme";
+import { BTN_SHADOW, CLAMP, POP, COLORS, FONT, RADIUS, RADIUS_SM } from "../theme";
 
 const RESULTS = [
   { badge: "5MB", title: "5MB link", url: "alight.link/a1b2c3", primary: "Open" },
@@ -41,6 +41,7 @@ type Props = {
 
 export const FinderResults: React.FC<Props> = ({ at, copyAt }) => {
   const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
   const copied = frame >= copyAt + 2;
   const toast = interpolate(frame, [copyAt + 2, copyAt + 6, copyAt + 40, copyAt + 48], [0, 1, 1, 0], CLAMP);
 
@@ -60,10 +61,7 @@ export const FinderResults: React.FC<Props> = ({ at, copyAt }) => {
       </div>
       {RESULTS.map((row, i) => {
         const start = at + i * 6;
-        const p = interpolate(frame, [start, start + 9], [0, 1], {
-          ...CLAMP,
-          easing: Easing.out(Easing.cubic),
-        });
+        const p = Math.max(0, spring({ frame: frame - start, fps, config: POP }));
         const isCopied = i === 0 && copied;
         return (
           <div
@@ -75,8 +73,8 @@ export const FinderResults: React.FC<Props> = ({ at, copyAt }) => {
               borderRadius: 14,
               background: COLORS.surface,
               border: `1.5px solid ${isCopied ? COLORS.accent : COLORS.border}`,
-              opacity: p,
-              translate: `0px ${(1 - p) * 24}px`,
+              opacity: Math.min(1, p * 1.6),
+              transform: `translateY(${(1 - p) * 34}px) scale(${0.94 + 0.06 * p})`,
             }}
           >
             <div style={{ display: "flex", alignItems: "center", gap: 10, height: 26 }}>

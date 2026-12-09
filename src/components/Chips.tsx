@@ -1,6 +1,6 @@
 import React from "react";
-import { Easing, interpolate, useCurrentFrame } from "remotion";
-import { CLAMP, COLORS, FONT } from "../theme";
+import { spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { COLORS, FONT, POP } from "../theme";
 import { Sfx } from "./Sfx";
 import { CheckIcon, CrossIcon } from "./Ui";
 
@@ -12,6 +12,7 @@ export type ChipSpec = {
 
 export const Chips: React.FC<{ chips: ChipSpec[] }> = ({ chips }) => {
   const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
   return (
     <div
       style={{
@@ -29,10 +30,7 @@ export const Chips: React.FC<{ chips: ChipSpec[] }> = ({ chips }) => {
       {chips.map((chip) => {
         const bad = chip.kind === "bad";
         const color = bad ? COLORS.danger : COLORS.accent;
-        const p = interpolate(frame, [chip.at, chip.at + 6], [0, 1], {
-          ...CLAMP,
-          easing: Easing.out(Easing.cubic),
-        });
+        const p = Math.max(0, spring({ frame: frame - chip.at, fps, config: POP }));
         return (
           <div
             key={chip.label}
@@ -49,8 +47,8 @@ export const Chips: React.FC<{ chips: ChipSpec[] }> = ({ chips }) => {
               color: COLORS.ink,
               fontSize: 33,
               fontWeight: 600,
-              opacity: p,
-              translate: `0px ${(1 - p) * 14}px`,
+              opacity: Math.min(1, p * 1.6),
+              transform: `translateY(${(1 - p) * 22}px) scale(${0.85 + 0.15 * p})`,
             }}
           >
             <Sfx name="pop" at={chip.at} volume={0.3} />

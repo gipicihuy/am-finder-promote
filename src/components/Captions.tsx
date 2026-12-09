@@ -37,9 +37,8 @@ export const Captions: React.FC<Props> = ({ line, color }) => {
           columnGap: 18,
           maxWidth: 920,
           boxSizing: "border-box",
-          padding: "20px 40px",
+          padding: "20px 0",
           borderRadius: 36,
-          background: "rgba(8, 8, 10, 0.88)",
           fontSize: 64,
           fontWeight: 700,
           lineHeight: 1.2,
@@ -52,7 +51,7 @@ export const Captions: React.FC<Props> = ({ line, color }) => {
           <span
             key={`${chunk.start}-${i}`}
             style={{
-              opacity: Math.max(0, Math.min(1, (frame - word.start + 1) / 4)),
+              opacity: 0.3 + 0.7 * Math.max(0, Math.min(1, (frame - word.start + 1) / 4)),
               transform: `translateY(${(1 - Math.max(0, Math.min(1, (frame - word.start + 1) / 4))) * 8}px)`,
               color: word.hl ? color : COLORS.ink,
             }}
