@@ -25,3 +25,16 @@ npm run studio
 ```
 
 Tanpa narasi, preview memakai estimasi durasi dari `public/voice/manifest.json` dan tidak ada suara voice over.
+
+## Aturan commit (untuk AI atau siapa pun yang mengerjakan repo ini)
+
+Setiap commit harus atas nama pemilik repo:
+
+```bash
+git config user.name "gipicihuy"
+git config user.email "gipicihuy@users.noreply.github.com"
+```
+
+- Jangan cantumkan nama AI di author, committer, pesan commit, atau trailer `Co-authored-by`.
+- Pesan commit singkat dan polos, tanpa atribusi tool.
+- Jangan force push dan jangan commit token atau secret.
