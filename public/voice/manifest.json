@@ -1,24 +1,24 @@
 {
-  "generated": false,
-  "voice": "estimate",
+  "generated": true,
+  "voice": "elevenlabs-reza",
   "lines": {
     "hook": {
-      "duration": 4.55
+      "duration": 3.344
     },
     "problem": {
-      "duration": 2.76
+      "duration": 3.019
     },
     "solution": {
-      "duration": 3
+      "duration": 3.019
     },
     "scan": {
-      "duration": 3.69
+      "duration": 3.344
     },
     "result": {
-      "duration": 3.07
+      "duration": 2.415
     },
     "cta": {
-      "duration": 2.57
+      "duration": 2.136
     }
   }
 }
