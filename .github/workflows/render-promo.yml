@@ -1,0 +1,91 @@
+name: Render promo video
+
+on:
+  workflow_dispatch:
+    inputs:
+      voice:
+        description: Suara narasi
+        type: choice
+        default: id-ID-ArdiNeural
+        options:
+          - id-ID-ArdiNeural
+          - id-ID-GadisNeural
+      rate:
+        description: Kecepatan bicara (contoh +8% atau -5%)
+        type: string
+        default: "+8%"
+      release:
+        description: Terbitkan MP4 ke GitHub Releases
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    name: Render video
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: video
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: video/package-lock.json
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libnss3 libdbus-1-3 libatk1.0-0 libatk-bridge2.0-0 libgbm-dev libasound2t64 libxrandr2 libxkbcommon-dev libxfixes3 libxcomposite1 libxdamage1 libcups2 libpango-1.0-0 libcairo2
+
+      - name: Install dependencies
+        run: |
+          npm ci
+          pip install edge-tts
+
+      - name: Generate narration
+        env:
+          VOICE: ${{ inputs.voice }}
+          RATE: ${{ inputs.rate }}
+        run: python3 scripts/tts.py
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Render video
+        run: npx remotion render src/index.ts Promo out/promo.mp4 --codec=h264 --crf=18 --audio-codec=aac
+
+      - name: Verify output
+        run: |
+          ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,duration -of default=noprint_wrappers=1 out/promo.mp4
+          ffmpeg -y -v error -i out/promo.mp4 -vf "fps=1/2,scale=270:-1,tile=6x2" -frames:v 1 out/contact-sheet.png
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: am-finder-promo
+          path: |
+            video/out/promo.mp4
+            video/out/contact-sheet.png
+          retention-days: 7
+
+      - name: Publish release
+        if: ${{ inputs.release }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "promo-${{ github.run_number }}" out/promo.mp4 out/contact-sheet.png --title "Promo ${{ github.run_number }}" --notes "Voice ${{ inputs.voice }}"

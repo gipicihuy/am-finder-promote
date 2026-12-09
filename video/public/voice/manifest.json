@@ -1,0 +1,24 @@
+{
+  "generated": false,
+  "voice": "estimate",
+  "lines": {
+    "hook": {
+      "duration": 4.55
+    },
+    "problem": {
+      "duration": 2.76
+    },
+    "solution": {
+      "duration": 3
+    },
+    "scan": {
+      "duration": 3.69
+    },
+    "result": {
+      "duration": 3.07
+    },
+    "cta": {
+      "duration": 2.57
+    }
+  }
+}
