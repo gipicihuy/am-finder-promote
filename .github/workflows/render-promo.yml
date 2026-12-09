@@ -14,6 +14,10 @@ on:
         description: Kecepatan bicara (contoh +8% atau -5%)
         type: string
         default: "+8%"
+      voice_urls:
+        description: JSON id baris ke URL mp3 (ElevenLabs). Kalau diisi, narasi diunduh dari sini, bukan edge-tts
+        type: string
+        default: ""
       release:
         description: Terbitkan MP4 ke GitHub Releases
         type: boolean
@@ -53,11 +57,19 @@ jobs:
           npm ci
           pip install edge-tts
 
-      - name: Generate narration
+      - name: Generate narration (edge-tts)
+        if: ${{ inputs.voice_urls == '' }}
         env:
           VOICE: ${{ inputs.voice }}
           RATE: ${{ inputs.rate }}
         run: python3 scripts/tts.py
+
+      - name: Fetch narration (ElevenLabs)
+        if: ${{ inputs.voice_urls != '' }}
+        env:
+          VOICE_URLS: ${{ inputs.voice_urls }}
+          VOICE_LABEL: elevenlabs-reza
+        run: python3 scripts/fetch_voice.py
 
       - name: Typecheck
         run: npm run typecheck
