@@ -1,0 +1,4 @@
+interface:
+  display_name: "D-nya Apa · Gerak v2"
+  short_description: "Video lirik dengan kamera bergerak dan bingkai bergoyang"
+  default_prompt: "Gunakan $d-nya-apa untuk mengedit foto ini dengan kamera dan bingkai bergerak mengikuti musik."

@@ -42,3 +42,12 @@ git config user.email "gipicihuy@users.noreply.github.com"
 - Jangan cantumkan nama AI di author, committer, pesan commit, atau trailer `Co-authored-by`.
 - Pesan commit singkat dan polos, tanpa atribusi tool.
 - Jangan force push dan jangan commit token atau secret.
+
+## D-nya Apa (video terpisah)
+
+Folder `d-nya-apa/` berisi video lirik D-nya Apa dengan tiga foto. Ini terpisah dari promo am.finder di atas, tidak memakai Remotion dan punya workflow sendiri.
+
+- Foto ada di `d-nya-apa/photos/1.jpg`, `2.jpg`, `3.jpg`. Foto 1 tampil di layar kamera, foto 2 pasangannya, foto 3 keluar dari printer dan tampil paling besar. Ganti file itu dengan nama yang sama.
+- Render lewat tab Actions, pilih Render D-nya Apa, lalu Run workflow (lebar 1080 atau draf 432/720, gaya `cards` atau `stickers`).
+- Hasilnya di Artifacts (`d-nya-apa`) dan GitHub Releases (`dnya-apa-<nomor run>`).
+- Lokal: `python d-nya-apa/scripts/render.py d-nya-apa/photos/1.jpg d-nya-apa/photos/2.jpg d-nya-apa/photos/3.jpg -o out/D-nya-Apa.mp4`
