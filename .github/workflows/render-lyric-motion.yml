@@ -1,0 +1,77 @@
+name: Render Lyric Motion
+
+# Terpisah dari promo am.finder dan D-nya Apa. Semua file ada di lyric-motion/.
+
+on:
+  workflow_dispatch:
+    inputs:
+      width:
+        description: Lebar video (1080 = master, 540 = draf cepat)
+        type: choice
+        default: "1080"
+        options:
+          - "1080"
+          - "720"
+          - "540"
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    name: Render lyric motion
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: lyric-motion/requirements.txt
+
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libcairo2
+
+      - name: Install Python dependencies
+        run: python -m pip install -r lyric-motion/requirements.txt
+
+      - name: Contact sheet (cek)
+        run: |
+          mkdir -p out
+          python lyric-motion/render.py --width 540 --stills 1.4,4.2,5.2,8,11.8,15,19,22,26,29,32,37.5 --out out/cek.jpg
+
+      - name: Render video
+        run: python lyric-motion/render.py --width ${{ inputs.width }} --out out/lyric-motion.mp4
+
+      - name: Versi ringan 720p
+        run: |
+          ffmpeg -y -v error -i out/lyric-motion.mp4 -vf "scale=720:-2,fps=30" -c:v libx264 -crf 23 -preset medium \
+            -c:a aac -b:a 128k -movflags +faststart out/lyric-motion-ringan.mp4
+
+      - name: Verify output
+        run: ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height,r_frame_rate -of compact out/lyric-motion.mp4
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lyric-motion
+          path: |
+            out/lyric-motion.mp4
+            out/lyric-motion-ringan.mp4
+            out/cek.jpg
+          retention-days: 7
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "lyric-motion-${{ github.run_number }}" out/lyric-motion.mp4 out/lyric-motion-ringan.mp4 out/cek.jpg \
+            --title "Lyric Motion ${{ github.run_number }}" \
+            --notes "Render lyric motion (${{ inputs.width }}px)"
